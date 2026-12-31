@@ -25,6 +25,9 @@
     });
     label();
   }
+  // Closing headline: from 26 December to 31 January it says "New year. One app."
+  var offer = document.getElementById("offer"), d = new Date();
+  if (offer && (d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() > 25))) offer.textContent = "New year. One app.";
   // Feature story: the phone follows the section on screen.
   var shots = document.querySelectorAll(".feat aside img"), arts = document.querySelectorAll(".feat article");
   if (shots.length && "IntersectionObserver" in window) {

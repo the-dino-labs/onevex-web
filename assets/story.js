@@ -4,10 +4,10 @@
   var story = document.getElementById("story"); if (!story) return;
   var stage = story.querySelector(".stage"), svg = story.querySelector(".lift"), NS = "http://www.w3.org/2000/svg";
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var caps = [].slice.call(story.querySelectorAll(".cap")), wipes = story.querySelectorAll(".wipe"), count = story.querySelector(".count b"), hud = story.querySelector(".count");
+  var caps = [].slice.call(story.querySelectorAll(".cap")), wipes = story.querySelectorAll(".wipe"), count = story.querySelector(".count b"), roll = story.querySelector(".roll"), pips = story.querySelectorAll(".pips i"), hud = story.querySelector(".count"), shown = -1;
   var DARK = "#212121", BW = 250, BH = 541, PAD = 9, G = 900;
-  // side, x, height, colour, label, scene in which it goes into the phone
-  var PL = [[-1, 262, 300, "#f1611a", "WORKOUT LOG", 2], [1, 262, 300, "#f0ede8", "MACROS", 3], [-1, 320, 250, "#f0ede8", "SUPPLEMENTS", 4], [1, 320, 250, "#f1611a", "PHOTOS", 5], [-1, 376, 196, "#95938d", "CHAT", 6]];
+  // side, x, height, colour, label, scene in which it goes into the phone, width. Always in pairs.
+  var PL = [[-1, 260, 300, "#95938d", "CHAT", 6, 42], [1, 260, 300, "#95938d", "SCREENSHOTS", 6, 42], [-1, 304, 284, "#f0ede8", "PHOTOS", 5, 42], [1, 304, 284, "#f0ede8", "CHECK-IN", 5, 42], [-1, 348, 262, "#f1611a", "SUPPLEMENTS", 4, 42], [1, 348, 262, "#f1611a", "STACKS", 4, 42], [-1, 392, 234, "#f0ede8", "MACROS", 3, 42], [1, 392, 234, "#f0ede8", "MEALS", 3, 42], [-1, 436, 204, "#f1611a", "WORKOUT LOG", 2, 42], [1, 436, 204, "#f1611a", "GYM PLAN", 2, 42]];
   var SCREEN = ["dashboard", "dashboard", "training", "nutrition", "supplements", "checkin", "dashboard"];
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
   var SK = "#f0ede8", SH = "#cbc2b3", OR = "#f1611a", OD = "#c44508", OL = "#ff8a4f", GR = "#4d4c4a", GD = "#383736", LN = 5;
@@ -49,7 +49,7 @@
   });
   var uppers = [-1, 1].map(function (sd) { var g = el("g", {}, side(sd)); return { g: g, e: edge(g), f: shape(g, SK), s: shape(g, SH), c: ink(g, "", 3) }; });
   var bar = el("g", {}, root);
-  el("rect", { x: -440, y: -8, width: 880, height: 16, rx: 7, fill: "url(#steel)", stroke: DARK, "stroke-width": LN }, bar);
+  el("rect", { x: -478, y: -8, width: 956, height: 16, rx: 7, fill: "url(#steel)", stroke: DARK, "stroke-width": LN }, bar);
   [-1, 1].forEach(function (s) { el("rect", { x: s * 236 - 7, y: -19, width: 14, height: 38, rx: 5, fill: "url(#steel)", stroke: DARK, "stroke-width": LN }, bar); });
   var body = el("g", {}, root), clip = el("clipPath", { id: "scr" }, defs);
   el("rect", { x: -BW / 2, y: 0, width: BW, height: BH, rx: 35 }, clip);
@@ -58,14 +58,14 @@
   el("rect", { x: -BW / 2 - PAD, y: -PAD, width: BW + 2 * PAD, height: BH + 2 * PAD, rx: 44, fill: "#000" }, body);
   var shots = {}, base = story.getAttribute("data-img");
   SCREEN.forEach(function (k) { if (!shots[k]) shots[k] = el("image", { href: base + k + ".webp", x: -BW / 2, y: 0, width: BW, height: BH, "clip-path": "url(#scr)" }, body); });
-  var plates = PL.map(function (p) {
-    var o = el("g", {}, root), g = el("g", {}, o), n = p[4].length;
-    var h = p[2], dk = { "#f1611a": OD, "#f0ede8": SH, "#95938d": "#75736e" }[p[3]], lt = { "#f1611a": OL, "#f0ede8": "#fff", "#95938d": "#b3b1ab" }[p[3]];
-    el("rect", { x: -26, y: -h / 2, width: 52, height: h, rx: 15, fill: p[3], stroke: DARK, "stroke-width": LN }, g);
-    shape(g, dk, "M13 " + (3 - h / 2) + "Q23.500 " + (3 - h / 2) + " 23.500 " + (15 - h / 2) + "V" + (h / 2 - 15) + "Q23.500 " + (h / 2 - 3) + " 13 " + (h / 2 - 3) + "Z");
-    el("path", { d: "M-18 " + (18 - h / 2) + "V" + (h / 2 - 18), stroke: lt, "stroke-width": 4, "stroke-linecap": "round" }, g);
-    var t = el("text", { transform: "rotate(-90)", "text-anchor": "middle", x: 0, y: 7, "font-family": "Inter Tight,Inter,sans-serif", "font-weight": 900, "font-size": 25, fill: DARK }, g); t.textContent = p[4]; return o;
-  });
+  function plate(p) {
+    var o = el("g", {}, root), g = el("g", {}, o), w = p[6] || 52, e = w / 2, h = p[2], dk = { "#f1611a": OD, "#f0ede8": SH, "#95938d": "#75736e" }[p[3]], lt = { "#f1611a": OL, "#f0ede8": "#fff", "#95938d": "#b3b1ab" }[p[3]];
+    el("rect", { x: -e, y: -h / 2, width: w, height: h, rx: w * .29, fill: p[3], stroke: DARK, "stroke-width": LN }, g);
+    shape(g, dk, "M" + (e - 11) + " " + (3 - h / 2) + "Q" + (e - 2.5) + " " + (3 - h / 2) + " " + (e - 2.5) + " " + (13 - h / 2) + "V" + (h / 2 - 13) + "Q" + (e - 2.5) + " " + (h / 2 - 3) + " " + (e - 11) + " " + (h / 2 - 3) + "Z");
+    el("path", { d: "M" + (8 - e) + " " + (18 - h / 2) + "V" + (h / 2 - 18), stroke: lt, "stroke-width": 3.500, "stroke-linecap": "round" }, g);
+    el("text", { transform: "rotate(-90)", "text-anchor": "middle", x: 0, y: w * .15, "font-family": "Inter Tight,Inter,sans-serif", "font-weight": 900, "font-size": w * .48, "word-spacing": w * .16, fill: DARK }, g).textContent = p[4]; return o;
+  }
+  var plates = PL.map(plate), last = [plate([-1, 272, 190, "#f1611a", "ATHLETE", 0]), plate([1, 272, 190, "#f0ede8", "COACH", 0])];
   var fores = [-1, 1].map(function (sd) {
     var o = side(sd), g = el("g", {}, o), A = { g: g, e: edge(g), f: shape(g, SK), s: shape(g, SH), c: ink(g, "", 3) }, cuff = el("g", {}, g);
     el("path", { d: "M-30-17.500L-6-15.500V15.500L-30 18Z", fill: GR, stroke: DARK, "stroke-width": LN, "stroke-linejoin": "round" }, cuff); shape(cuff, OR, "M-22-15V15.500L-15 15V-14Z");
@@ -89,15 +89,15 @@
   var W, H, small;
   function size() { W = stage.clientWidth; H = still ? Math.min(innerHeight, 760) : stage.clientHeight; small = W < 860; svg.setAttribute("viewBox", "0 0 " + W + " " + H); }
   function draw(p, time) {
-    var off = 0, tilt = 0, pop = 0;
-    PL.forEach(function (q) { var g = seg(p, q[5] - .62, q[5] - .5); off += g; tilt += q[0] * (1 - g) * q[2] * q[1]; pop += Math.max(0, 1 - Math.abs(p - q[5] + .2) / .09); });
+    var off = 0, pop = 0;
+    PL.forEach(function (q) { var g = seg(p, q[5] - .62, q[5] - .5); off += g; pop += Math.max(0, 1 - Math.abs(p - q[5] + .2) / .09); });
     var dip = seg(p, .3, .62) * (1 - seg(p, .8, 1.35));            // the second, deeper squat
-    var up = cl(off / 5, 0, 1), press = seg(p, 5.55, 6);
+    var up = cl(off / PL.length, 0, 1), press = seg(p, 5.55, 6);
     var shake = still ? 0 : (1 - up) * Math.sin(time / 38) * 1.5;
-    var bottom = mix(824, 696, up) + dip * 14 + (still ? 0 : Math.sin(time / 520) * 2.5) + (pop > .02 ? pop * 10 : 0), top = bottom - BH, barY = mix(top + 44, top - 96, press), rot = cl(-tilt / 60000, -3.2, 3.2) * (1 - press);
+    var bottom = mix(824, 696, up) + dip * 14 + (still ? 0 : Math.sin(time / 520) * 2.5) + (pop > .02 ? pop * 10 : 0), top = bottom - BH, barY = mix(top + 44, top - 96, press), rot = still ? 0 : Math.sin(time / 430) * .9 * (1 - up);
     // place the athlete
-    var sH = small ? Math.min(.62, (H - 425) / 650) : Math.min(.98, (H - 158 - 2 * Math.min(W * .056, H * .104)) / 706), sS = small ? Math.min(.62, (H - 345) / 915) : Math.min(1.02, (H - 96) / 915);
-    var mv = still ? 0 : seg(p, .45, .95), s = mix(sH, sS, mv) * (small ? 1 - .2 * press : 1), x = W / 2 + (small ? 0 : mv * W * .2), gy = H - (small ? 26 : 34);
+    var sH = small ? Math.min(.62, (H - 425) / 650) : Math.min(.98, (H - 158 - 2 * Math.min(W * .056, H * .104, 82)) / 706), sS = small ? Math.min(.62, (H - 345) / 915) : Math.min(1.02, (H - 96) / 915, W / 1700);
+    var mv = still ? 0 : seg(p, .45, .95), s = mix(sH, sS, mv) * (1 - (small ? .25 : .07) * press), x = W / 2 + (small ? 0 : mv * W * .2), gy = H - (small ? 26 : 34);
     root.setAttribute("transform", "translate(" + (x + shake) + " " + (gy - G * s) + ") scale(" + s + ")");
     stage.style.setProperty("--floor", (H - gy + 10 * s) + "px");
     shadow.setAttribute("rx", mix(310, 235, up));
@@ -121,6 +121,8 @@
       plates[i].setAttribute("transform", "translate(" + xx + " " + yy + ") rotate(" + (rot + t * q[0] * -200) + ") scale(" + Math.max(sc, .001) + ")");
       plates[i].style.display = t >= 1 ? "none" : "";
     });
+    var fin = seg(p, 5.72, 5.96);
+    last.forEach(function (o, i) { var sd = i ? 1 : -1; o.style.display = fin > 0 ? "" : "none"; o.setAttribute("transform", "translate(" + sd * mix(520, 272, fin) + " " + barY + ") scale(" + Math.max(fin, .001) + ")"); });
     drops.forEach(function (d) { d.style.display = !still && p < 2.3 ? "" : "none"; });
     var sc = cl(Math.floor(p + .22), 0, 6);
     for (var k in shots) shots[k].style.display = SCREEN[sc] === k ? "" : "none";
@@ -133,7 +135,13 @@
       var st = +wipes[w].getAttribute("data-at") - .72 + (b * 3 % 5) * .035;
       wipes[w].children[b].style.transform = "translateY(" + (1 - seg(p, st, st + .34)) * 106 + "%)";
     }
-    var left = 5 - Math.round(off); count.textContent = left ? left + (left > 1 ? " apps" : " app") : "nothing"; hud.style.opacity = seg(p, .55, .8);
+    var left = 5 - Math.round(off / 2); 
+    if (left !== shown) {
+      shown = left; count.textContent = left === 1 ? "app" : left ? "apps" : "apps. Just you two.";
+      roll.style.transform = "translateY(" + (left - 5) * 56 + "px)";
+      for (var c = 0; c < pips.length; c++) pips[c].className = c < left ? "" : "off";
+    }
+    hud.style.opacity = seg(p, .55, .8);
     stage.setAttribute("data-scene", cl(Math.floor(p + .4), 0, 6));
   }
   size();
