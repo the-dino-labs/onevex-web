@@ -93,12 +93,11 @@
     PL.forEach(function (q) { var g = seg(p, q[5] - .62, q[5] - .5); off += g; pop += Math.max(0, 1 - Math.abs(p - q[5] + .2) / .09); });
     var dip = seg(p, .3, .62) * (1 - seg(p, .8, 1.35));            // the second, deeper squat
     var up = cl(off / PL.length, 0, 1), press = seg(p, 5.55, 6);
-    var shake = still ? 0 : (1 - up) * Math.sin(time / 38) * 1.5;
-    var bottom = mix(824, 696, up) + dip * 14 + (still ? 0 : Math.sin(time / 520) * 2.5) + (pop > .02 ? pop * 10 : 0), top = bottom - BH, barY = mix(top + 44, top - 96, press), rot = still ? 0 : Math.sin(time / 430) * .9 * (1 - up);
+    var bottom = mix(824, 696, up) + dip * 14 + (still ? 0 : Math.sin(time / 1100) * 2) + (pop > .02 ? pop * 10 : 0), top = bottom - BH, barY = mix(top + 44, top - 96, press), rot = still ? 0 : Math.sin(time / 1500) * .25 * (1 - up);
     // place the athlete
     var sH = small ? Math.min(.62, (H - 425) / 650) : Math.min(.98, (H - 158 - 2 * Math.min(W * .056, H * .104, 82)) / 706), sS = small ? Math.min(.62, (H - 345) / 915) : Math.min(1.02, (H - 96) / 915, W / 1700);
     var mv = still ? 0 : seg(p, .45, .95), s = mix(sH, sS, mv) * (1 - (small ? .25 : .07) * press), x = W / 2 + (small ? 0 : mv * W * .2), gy = H - (small ? 26 : 34);
-    root.setAttribute("transform", "translate(" + (x + shake) + " " + (gy - G * s) + ") scale(" + s + ")");
+    root.setAttribute("transform", "translate(" + x + " " + (gy - G * s) + ") scale(" + s + ")");
     stage.style.setProperty("--floor", (H - gy + 10 * s) + "px");
     shadow.setAttribute("rx", mix(310, 235, up));
     body.setAttribute("transform", "translate(0 " + (top - PAD) + ") rotate(" + rot * .5 + " 0 " + BH / 2 + ")");
